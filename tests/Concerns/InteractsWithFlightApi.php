@@ -21,7 +21,7 @@ trait InteractsWithFlightApi
      */
     protected function apiKey(): string
     {
-        return '123456789';
+        return 'local-dev-api-key-change-me';
     }
 
     /**
