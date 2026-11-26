@@ -21,7 +21,7 @@ final class RequestHasher
      * Hash the given payload deterministically.
      *
      * @param  array<mixed>  $payload
-     * @return string  A 64-char SHA-256 hex digest (fits the request_hash column).
+     * @return string A 64-char SHA-256 hex digest (fits the request_hash column).
      */
     public static function hash(array $payload): string
     {
@@ -45,9 +45,6 @@ final class RequestHasher
      * Associative arrays are sorted by key; list arrays preserve their order
      * (order is meaningful for legs/segments), but their nested elements are
      * still canonicalized.
-     *
-     * @param  mixed  $value
-     * @return mixed
      */
     private static function canonicalize(mixed $value): mixed
     {

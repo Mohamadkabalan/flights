@@ -53,21 +53,21 @@ abstract class FlightPayloadRequest extends FormRequest
         return [
             // A flight must have at least one leg. `array` + `min:1` enforces a
             // non-empty array; `required` rejects a missing/null value.
-          'legs' => ['required', 'array', 'min:1'],
+            'legs' => ['required', 'array', 'min:1'],
 
             // A leg must have at least one segment.
-          'legs.*.segments' => ['required', 'array', 'min:1'],
+            'legs.*.segments' => ['required', 'array', 'min:1'],
 
             // --- Per-segment field rules (apply to every segment in every leg) ---
 
             // Airport codes: required 3-letter codes. `size:3` enforces exactly
             // three characters; `alpha` ensures they are letters (e.g. "BCN").
-          'legs.*.segments.*.origin' => ['required', 'string', 'size:3', 'alpha'],
-          'legs.*.segments.*.destination' => ['required', 'string', 'size:3', 'alpha'],
+            'legs.*.segments.*.origin' => ['required', 'string', 'size:3', 'alpha'],
+            'legs.*.segments.*.destination' => ['required', 'string', 'size:3', 'alpha'],
 
             // Departure: required, parseable datetime. We accept any datetime the
             // payload sends (naive ISO-8601 like "2026-06-09T06:45:00").
-          'legs.*.segments.*.departure' => ['required', 'date'],
+            'legs.*.segments.*.departure' => ['required', 'date'],
 
             // Arrival: required, parseable datetime. The "arrival must be after
             // departure" rule is intentionally NOT expressed here as a wildcard-
@@ -76,18 +76,18 @@ abstract class FlightPayloadRequest extends FormRequest
             // core business rule, so we enforce it explicitly and per-index in
             // the validator callback below (see assertArrivalAfterDeparture()),
             // where we pair each segment's own departure/arrival deterministically.
-          'legs.*.segments.*.arrival' => ['required', 'date'],
+            'legs.*.segments.*.arrival' => ['required', 'date'],
 
             // Cabin class is required (e.g. "Y", "J"). Bounded length guards
             // against absurd input while staying permissive about the codes used.
-          'legs.*.segments.*.cabinClass' => ['required', 'string', 'max:10'],
+            'legs.*.segments.*.cabinClass' => ['required', 'string', 'max:10'],
 
             // Operating airline code, required (e.g. "UA").
-          'legs.*.segments.*.airline' => ['required', 'string', 'max:10'],
+            'legs.*.segments.*.airline' => ['required', 'string', 'max:10'],
 
             // Flight number, required. Kept as a string so leading zeros and any
             // alphanumeric suffixes are preserved.
-          'legs.*.segments.*.flightNumber' => ['required', 'string', 'max:10'],
+            'legs.*.segments.*.flightNumber' => ['required', 'string', 'max:10'],
         ];
     }
 
@@ -102,12 +102,12 @@ abstract class FlightPayloadRequest extends FormRequest
     public function messages(): array
     {
         return [
-          'legs.required' => 'At least one leg is required.',
-          'legs.min' => 'A flight must contain at least one leg.',
-          'legs.*.segments.required' => 'Each leg must contain at least one segment.',
-          'legs.*.segments.min' => 'Each leg must contain at least one segment.',
-          'legs.*.segments.*.origin.size' => 'Origin must be a 3-letter airport code.',
-          'legs.*.segments.*.destination.size' => 'Destination must be a 3-letter airport code.',
+            'legs.required' => 'At least one leg is required.',
+            'legs.min' => 'A flight must contain at least one leg.',
+            'legs.*.segments.required' => 'Each leg must contain at least one segment.',
+            'legs.*.segments.min' => 'Each leg must contain at least one segment.',
+            'legs.*.segments.*.origin.size' => 'Origin must be a 3-letter airport code.',
+            'legs.*.segments.*.destination.size' => 'Destination must be a 3-letter airport code.',
         ];
     }
 
@@ -142,9 +142,6 @@ abstract class FlightPayloadRequest extends FormRequest
      *
      * Extracted from prepareForValidation() to keep nesting (and cognitive
      * complexity) low. Returns the leg unchanged if it has no segments array.
-     *
-     * @param  mixed  $leg
-     * @return mixed
      */
     private function normalizeLeg(mixed $leg): mixed
     {
@@ -161,9 +158,6 @@ abstract class FlightPayloadRequest extends FormRequest
 
     /**
      * Uppercase + trim the code-like fields of one segment when present.
-     *
-     * @param  mixed  $segment
-     * @return mixed
      */
     private function normalizeSegment(mixed $segment): mixed
     {
@@ -238,10 +232,10 @@ abstract class FlightPayloadRequest extends FormRequest
 
             foreach ($segments as $segIndex => $segment) {
                 $this->assertSegmentArrivalAfterDeparture(
-                  $validator,
-                  $segment,
-                  (string) $legIndex,
-                  (string) $segIndex,
+                    $validator,
+                    $segment,
+                    (string) $legIndex,
+                    (string) $segIndex,
                 );
             }
         }
@@ -256,15 +250,15 @@ abstract class FlightPayloadRequest extends FormRequest
      * complexity up.
      *
      * @param  Validator  $validator  The validator to attach any error to.
-     * @param  mixed      $segment    The segment payload (validated for shape here).
-     * @param  string     $legIndex   Zero-based index of the parent leg, for the error path.
-     * @param  string     $segIndex   Zero-based index of this segment, for the error path.
+     * @param  mixed  $segment  The segment payload (validated for shape here).
+     * @param  string  $legIndex  Zero-based index of the parent leg, for the error path.
+     * @param  string  $segIndex  Zero-based index of this segment, for the error path.
      */
     private function assertSegmentArrivalAfterDeparture(
-      Validator $validator,
-      mixed $segment,
-      string $legIndex,
-      string $segIndex,
+        Validator $validator,
+        mixed $segment,
+        string $legIndex,
+        string $segIndex,
     ): void {
         if (! is_array($segment)) {
             return;
@@ -290,7 +284,7 @@ abstract class FlightPayloadRequest extends FormRequest
 
         // The business rule: arrival must be strictly later than departure.
         if ($arrivalTs <= $departureTs) {
-            $field = 'legs.' . $legIndex . '.segments.' . $segIndex . '.arrival';
+            $field = 'legs.'.$legIndex.'.segments.'.$segIndex.'.arrival';
             $validator->errors()->add($field, 'Segment arrival must be after its departure.');
         }
     }

@@ -23,18 +23,18 @@ use Illuminate\Support\Carbon;
  *   4. Recovery           - the persisted request_payload lets a lost job be
  *                           re-dispatched (see RedispatchStuckFlightUpdates).
  *
- * @property int                             $id
- * @property string                          $key
- * @property string|null                     $flight_id
- * @property string                          $operation
- * @property string                          $status
- * @property string|null                     $request_hash
- * @property array<string, mixed>|null       $request_payload
- * @property int|null                        $response_code
- * @property \Illuminate\Support\Carbon|null $locked_until
- * @property \Illuminate\Support\Carbon|null $processed_at
- * @property \Illuminate\Support\Carbon      $created_at
- * @property \Illuminate\Support\Carbon      $updated_at
+ * @property int $id
+ * @property string $key
+ * @property string|null $flight_id
+ * @property string $operation
+ * @property string $status
+ * @property string|null $request_hash
+ * @property array<string, mixed>|null $request_payload
+ * @property int|null $response_code
+ * @property Carbon|null $locked_until
+ * @property Carbon|null $processed_at
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  */
 final class IdempotencyKey extends Model
 {
@@ -70,15 +70,15 @@ final class IdempotencyKey extends Model
      * @var list<string>
      */
     protected $fillable = [
-      'key',
-      'flight_id',
-      'operation',
-      'status',
-      'request_hash',
-      'request_payload',
-      'response_code',
-      'locked_until',
-      'processed_at',
+        'key',
+        'flight_id',
+        'operation',
+        'status',
+        'request_hash',
+        'request_payload',
+        'response_code',
+        'locked_until',
+        'processed_at',
     ];
 
     /**
@@ -92,10 +92,10 @@ final class IdempotencyKey extends Model
     protected function casts(): array
     {
         return [
-          'response_code' => 'integer',
-          'request_payload' => 'array',
-          'locked_until' => 'datetime',
-          'processed_at' => 'datetime',
+            'response_code' => 'integer',
+            'request_payload' => 'array',
+            'locked_until' => 'datetime',
+            'processed_at' => 'datetime',
         ];
     }
 
@@ -139,8 +139,8 @@ final class IdempotencyKey extends Model
     public function scopeStaleLocks(Builder $query): Builder
     {
         return $query->where('status', self::STATUS_PROCESSING)
-          ->whereNotNull('locked_until')
-          ->where('locked_until', '<', Carbon::now());
+            ->whereNotNull('locked_until')
+            ->where('locked_until', '<', Carbon::now());
     }
 
     /**
@@ -157,7 +157,7 @@ final class IdempotencyKey extends Model
     public function scopeStalePending(Builder $query, int $olderThanSeconds = 300): Builder
     {
         return $query->where('status', self::STATUS_PENDING)
-          ->where('created_at', '<', Carbon::now()->subSeconds($olderThanSeconds));
+            ->where('created_at', '<', Carbon::now()->subSeconds($olderThanSeconds));
     }
 
     /**
@@ -165,8 +165,8 @@ final class IdempotencyKey extends Model
      */
     public function prunable(): Builder
     {
-        return static::query()
-          ->whereIn('status', [self::STATUS_COMPLETED, self::STATUS_FAILED])
-          ->where('created_at', '<', Carbon::now()->subDays(7));
+        return self::query()
+            ->whereIn('status', [self::STATUS_COMPLETED, self::STATUS_FAILED])
+            ->where('created_at', '<', Carbon::now()->subDays(7));
     }
 }

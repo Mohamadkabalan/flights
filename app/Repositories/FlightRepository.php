@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace App\Repositories;
 
+use App\Contracts\FlightRepositoryInterface;
 use App\Models\Flight;
 use App\Models\FlightLeg;
-use App\Contracts\FlightRepositoryInterface;
+
 /**
  * FlightRepository.
  *
@@ -78,8 +79,8 @@ final class FlightRepository implements FlightRepositoryInterface
      * (see findForUpdate). It mutates rows in place and reconciles segment counts
      * per the documented matching strategy.
      *
-     * @param  Flight                             $flight  Locked flight aggregate.
-     * @param  array<int, array<string, mixed>>   $legs    Validated incoming legs.
+     * @param  Flight  $flight  Locked flight aggregate.
+     * @param  array<int, array<string, mixed>>  $legs  Validated incoming legs.
      */
     public function applyPositionalUpdate(Flight $flight, array $legs): void
     {
@@ -109,8 +110,8 @@ final class FlightRepository implements FlightRepositoryInterface
      *   - DELETE any existing segments whose position is beyond the incoming
      *     count (structure shrank).
      *
-     * @param  FlightLeg                          $leg       Locked leg.
-     * @param  array<int, array<string, mixed>>   $segments  Incoming segments.
+     * @param  FlightLeg  $leg  Locked leg.
+     * @param  array<int, array<string, mixed>>  $segments  Incoming segments.
      */
     private function reconcileSegments(FlightLeg $leg, array $segments): void
     {

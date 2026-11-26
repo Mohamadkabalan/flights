@@ -9,6 +9,7 @@ use App\Jobs\UpdateFlightJob;
 use App\Models\Flight;
 use App\Models\IdempotencyKey;
 use App\Repositories\FlightRepository;
+use App\Support\IdempotencyManager;
 use App\Support\RequestHasher;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Mockery;
@@ -27,8 +28,8 @@ use Tests\TestCase;
  */
 final class TransactionRollbackTest extends TestCase
 {
-    use RefreshDatabase;
     use InteractsWithFlightApi;
+    use RefreshDatabase;
 
     protected function tearDown(): void
     {
@@ -89,7 +90,7 @@ final class TransactionRollbackTest extends TestCase
                 legs: $legs,
                 idempotencyKeyId: $record->id,
             ))->handle(
-                app(\App\Support\IdempotencyManager::class),
+                app(IdempotencyManager::class),
                 app(FlightRepositoryInterface::class),
             );
             $this->fail('Expected the job to rethrow the simulated failure.');

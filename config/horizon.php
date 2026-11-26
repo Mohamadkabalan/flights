@@ -39,7 +39,7 @@ return [
 
     'prefix' => env(
         'HORIZON_PREFIX',
-        Str::slug(env('APP_NAME', 'flights'), '_') . '_horizon:',
+        Str::slug(env('APP_NAME', 'flights'), '_').'_horizon:',
     ),
 
     /*

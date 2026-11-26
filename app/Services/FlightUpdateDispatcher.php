@@ -40,27 +40,26 @@ use Illuminate\Support\Facades\DB;
 final class FlightUpdateDispatcher
 {
     public function __construct(
-      private readonly IdempotencyManager $idempotency,
-    ) {
-    }
+        private readonly IdempotencyManager $idempotency,
+    ) {}
 
     /**
      * Register and (if new) enqueue an asynchronous flight update.
      *
-     * @param  Flight                              $flight          Target flight (resolved by UUID).
-     * @param  array<int, array<string, mixed>>    $legs            Validated legs payload.
-     * @param  string                              $idempotencyKey  Validated Idempotency-Key header.
+     * @param  Flight  $flight  Target flight (resolved by UUID).
+     * @param  array<int, array<string, mixed>>  $legs  Validated legs payload.
+     * @param  string  $idempotencyKey  Validated Idempotency-Key header.
      *
-     * @throws IdempotencyConflictException  If the key was used with a different body.
+     * @throws IdempotencyConflictException If the key was used with a different body.
      */
     public function dispatch(Flight $flight, array $legs, string $idempotencyKey): void
     {
-        //we hash so the idempotency system can tell the difference between:
-        //A legitimate retry of the same request (safe)
-        //A different request accidentally reusing the same idempotency key (conflict)
+        // we hash so the idempotency system can tell the difference between:
+        // A legitimate retry of the same request (safe)
+        // A different request accidentally reusing the same idempotency key (conflict)
         $requestHash = RequestHasher::hash([
-          'flightId' => $flight->uuid,
-          'legs' => $legs,
+            'flightId' => $flight->uuid,
+            'legs' => $legs,
         ]);
 
         // Phase 1: registration + (deferred) dispatch in one transaction.
@@ -70,11 +69,11 @@ final class FlightUpdateDispatcher
         // aborted (Postgres-safe).
         $record = DB::transaction(function () use ($flight, $legs, $idempotencyKey, $requestHash): ?IdempotencyKey {
             $inserted = $this->idempotency->tryInsert(
-              key: $idempotencyKey,
-              operation: IdempotencyKey::OPERATION_UPDATE_FLIGHT,
-              requestHash: $requestHash,
-              flightId: $flight->uuid,
-              payload: ['legs' => $legs],
+                key: $idempotencyKey,
+                operation: IdempotencyKey::OPERATION_UPDATE_FLIGHT,
+                requestHash: $requestHash,
+                flightId: $flight->uuid,
+                payload: ['legs' => $legs],
             );
 
             if ($inserted === null) {
@@ -87,9 +86,9 @@ final class FlightUpdateDispatcher
             // queued, so we never strand a committed row without a job.
             DB::afterCommit(function () use ($flight, $legs, $inserted): void {
                 UpdateFlightJob::dispatch(
-                  flightUuid: $flight->uuid,
-                  legs: $legs,
-                  idempotencyKeyId: $inserted->id,
+                    flightUuid: $flight->uuid,
+                    legs: $legs,
+                    idempotencyKeyId: $inserted->id,
                 );
             });
 
@@ -104,9 +103,9 @@ final class FlightUpdateDispatcher
         // Phase 2: the key already existed. Resolve duplicate vs conflict in a
         // clean query, now that the (possibly aborted) insert transaction is over.
         [$outcome] = $this->idempotency->resolveExisting(
-          $idempotencyKey,
-          IdempotencyKey::OPERATION_UPDATE_FLIGHT,
-          $requestHash,
+            $idempotencyKey,
+            IdempotencyKey::OPERATION_UPDATE_FLIGHT,
+            $requestHash,
         );
 
         // Same key, different body: the only error path. Both ACCEPTED and

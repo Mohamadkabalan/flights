@@ -48,25 +48,25 @@ final class IdempotencyManager
      * Convenient when NOT operating inside a transaction. Inside a transaction,
      * prefer tryInsert()/resolveExisting() — see the class docblock.
      *
-     * @param  string       $key          The client-supplied Idempotency-Key.
-     * @param  string       $operation    Logical operation, e.g. "update_flight".
-     * @param  string       $requestHash  Canonical hash of the request payload.
-     * @param  string|null  $flightId     The target flight UUID (for traceability).
+     * @param  string  $key  The client-supplied Idempotency-Key.
+     * @param  string  $operation  Logical operation, e.g. "update_flight".
+     * @param  string  $requestHash  Canonical hash of the request payload.
+     * @param  string|null  $flightId  The target flight UUID (for traceability).
      * @return array{0: IdempotentRegistration, 1: IdempotencyKey}
      */
     public function register(
-      string $key,
-      string $operation,
-      string $requestHash,
-      ?string $flightId = null,
+        string $key,
+        string $operation,
+        string $requestHash,
+        ?string $flightId = null,
     ): array {
         try {
             $record = IdempotencyKey::create([
-              'key' => $key,
-              'operation' => $operation,
-              'flight_id' => $flightId,
-              'request_hash' => $requestHash,
-              'status' => IdempotencyKey::STATUS_PENDING,
+                'key' => $key,
+                'operation' => $operation,
+                'flight_id' => $flightId,
+                'request_hash' => $requestHash,
+                'status' => IdempotencyKey::STATUS_PENDING,
             ]);
 
             return [IdempotentRegistration::ACCEPTED, $record];
@@ -91,23 +91,23 @@ final class IdempotencyManager
      * duplicate/conflict with resolveExisting() AFTER the transaction.
      *
      * @param  array<string, mixed>|null  $payload  The request body to persist for
-     *         recovery/re-dispatch. Stored verbatim; nulled out on completion.
+     *                                              recovery/re-dispatch. Stored verbatim; nulled out on completion.
      */
     public function tryInsert(
-      string $key,
-      string $operation,
-      string $requestHash,
-      ?string $flightId = null,
-      ?array $payload = null,
+        string $key,
+        string $operation,
+        string $requestHash,
+        ?string $flightId = null,
+        ?array $payload = null,
     ): ?IdempotencyKey {
         try {
             return IdempotencyKey::create([
-              'key' => $key,
-              'operation' => $operation,
-              'flight_id' => $flightId,
-              'request_hash' => $requestHash,
-              'request_payload' => $payload,
-              'status' => IdempotencyKey::STATUS_PENDING,
+                'key' => $key,
+                'operation' => $operation,
+                'flight_id' => $flightId,
+                'request_hash' => $requestHash,
+                'request_payload' => $payload,
+                'status' => IdempotencyKey::STATUS_PENDING,
             ]);
         } catch (QueryException $e) {
             if (! $this->isUniqueViolation($e)) {
@@ -129,8 +129,8 @@ final class IdempotencyManager
     {
         /** @var IdempotencyKey $existing */
         $existing = IdempotencyKey::query()
-          ->forKey($key, $operation)
-          ->firstOrFail();
+            ->forKey($key, $operation)
+            ->firstOrFail();
 
         // Same body under the same key => legitimate retry.
         if (hash_equals((string) $existing->request_hash, $requestHash)) {
@@ -199,6 +199,7 @@ final class IdempotencyManager
      * Run the given callback while holding a Redis lock scoped to this key.
      *
      * @template T
+     *
      * @param  Closure():T  $callback
      * @return T
      *
@@ -222,9 +223,9 @@ final class IdempotencyManager
     {
         /** @var IdempotencyKey|null $record */
         $record = IdempotencyKey::query()
-          ->where('id', $idempotencyKeyId)
-          ->lockForUpdate()
-          ->first();
+            ->where('id', $idempotencyKeyId)
+            ->lockForUpdate()
+            ->first();
 
         if ($record === null) {
             return false;
@@ -239,8 +240,8 @@ final class IdempotencyManager
         }
 
         $record->update([
-          'status' => IdempotencyKey::STATUS_PROCESSING,
-          'locked_until' => Carbon::now()->addSeconds(self::LEASE_SECONDS),
+            'status' => IdempotencyKey::STATUS_PROCESSING,
+            'locked_until' => Carbon::now()->addSeconds(self::LEASE_SECONDS),
         ]);
 
         return true;
@@ -254,14 +255,14 @@ final class IdempotencyManager
     public function markCompleted(int $idempotencyKeyId, int $responseCode): void
     {
         IdempotencyKey::query()
-          ->where('id', $idempotencyKeyId)
-          ->update([
-            'status' => IdempotencyKey::STATUS_COMPLETED,
-            'response_code' => $responseCode,
-            'processed_at' => Carbon::now(),
-            'locked_until' => null,
-            'request_payload' => null,
-          ]);
+            ->where('id', $idempotencyKeyId)
+            ->update([
+                'status' => IdempotencyKey::STATUS_COMPLETED,
+                'response_code' => $responseCode,
+                'processed_at' => Carbon::now(),
+                'locked_until' => null,
+                'request_payload' => null,
+            ]);
     }
 
     /**
@@ -271,10 +272,10 @@ final class IdempotencyManager
     public function markFailed(int $idempotencyKeyId): void
     {
         IdempotencyKey::query()
-          ->where('id', $idempotencyKeyId)
-          ->update([
-            'status' => IdempotencyKey::STATUS_FAILED,
-            'locked_until' => null,
-          ]);
+            ->where('id', $idempotencyKeyId)
+            ->update([
+                'status' => IdempotencyKey::STATUS_FAILED,
+                'locked_until' => null,
+            ]);
     }
 }

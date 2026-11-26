@@ -40,7 +40,7 @@ final class EnsureApiKeyIsValid
 
         // 401: the header is entirely absent or blank.
         if ($providedKey === null || $providedKey === '') {
-            return $this->deny(Response::HTTP_UNAUTHORIZED, 'Missing ' . self::HEADER . ' header.');
+            return $this->deny(Response::HTTP_UNAUTHORIZED, 'Missing '.self::HEADER.' header.');
         }
 
         /** @var string|null $expectedKey */
@@ -55,12 +55,13 @@ final class EnsureApiKeyIsValid
           && hash_equals($expectedKey, $providedKey);
 
         if (! $valid) {
-            return $this->deny(Response::HTTP_FORBIDDEN, 'Invalid ' . self::HEADER . '.');
+            return $this->deny(Response::HTTP_FORBIDDEN, 'Invalid '.self::HEADER.'.');
         }
 
         // Valid key — proceed to the route.
         return $next($request);
     }
+
     /**
      * Build a 401 JSON response for a missing key.
      */
@@ -71,5 +72,4 @@ final class EnsureApiKeyIsValid
     {
         return response()->json(['message' => $message], $status);
     }
-
 }

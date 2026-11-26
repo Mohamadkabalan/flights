@@ -27,8 +27,8 @@ return new class extends Migration
             // deletes its legs, keeping the relational tree consistent and
             // avoiding orphaned rows.
             $table->foreignId('flight_id')
-              ->constrained('flights')
-              ->cascadeOnDelete();
+                ->constrained('flights')
+                ->cascadeOnDelete();
 
             // Zero-based (or one-based — see model) ordinal position of this leg
             // within its flight. This is the backbone of the deterministic

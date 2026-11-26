@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * FlightSegment.
@@ -16,18 +17,18 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * the concrete travel details. Its position within the leg is stored in
  * `segment_order`, used for positional update-matching.
  *
- * @property int                        $id
- * @property int                        $flight_leg_id
- * @property int                        $segment_order
- * @property string                     $origin
- * @property string                     $destination
- * @property \Illuminate\Support\Carbon $departure
- * @property \Illuminate\Support\Carbon $arrival
- * @property string                     $cabin_class
- * @property string                     $airline
- * @property string                     $flight_number
- * @property \Illuminate\Support\Carbon $created_at
- * @property \Illuminate\Support\Carbon $updated_at
+ * @property int $id
+ * @property int $flight_leg_id
+ * @property int $segment_order
+ * @property string $origin
+ * @property string $destination
+ * @property Carbon $departure
+ * @property Carbon $arrival
+ * @property string $cabin_class
+ * @property string $airline
+ * @property string $flight_number
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  * @property-read FlightLeg             $leg
  */
 final class FlightSegment extends Model

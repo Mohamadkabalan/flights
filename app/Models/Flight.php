@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * Flight aggregate root.
@@ -16,11 +18,11 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  *   Flight (1) ── (many) FlightLeg (1) ── (many) FlightSegment
  * Publicly we identify a flight by its `uuid` (never the auto-increment `id`).
  *
- * @property int                                                              $id
- * @property string                                                           $uuid
- * @property \Illuminate\Support\Carbon                                       $created_at
- * @property \Illuminate\Support\Carbon                                       $updated_at
- * @property-read \Illuminate\Database\Eloquent\Collection<int, FlightLeg>    $legs
+ * @property int $id
+ * @property string $uuid
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ * @property-read Collection<int, FlightLeg>    $legs
  *
  * @method static \Illuminate\Database\Eloquent\Builder|Flight whereUuid(string $uuid)
  * @method static \Illuminate\Database\Eloquent\Builder|Flight withFullTree()

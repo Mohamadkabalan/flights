@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
-use App\Models\IdempotencyKey;
 use App\Contracts\FlightRepositoryInterface;
+use App\Models\IdempotencyKey;
 use App\Support\IdempotencyManager;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Cache\LockTimeoutException;
@@ -57,30 +57,29 @@ final class UpdateFlightJob implements ShouldQueue
     public int $timeout = 60;
 
     /**
-     * @param  string                            $flightUuid        Target flight UUID.
-     * @param  array<int, array<string, mixed>>  $legs              Validated leg payload.
-     * @param  int                               $idempotencyKeyId  PK of the idempotency record.
+     * @param  string  $flightUuid  Target flight UUID.
+     * @param  array<int, array<string, mixed>>  $legs  Validated leg payload.
+     * @param  int  $idempotencyKeyId  PK of the idempotency record.
      */
     public function __construct(
-      public readonly string $flightUuid,
-      public readonly array $legs,
-      public readonly int $idempotencyKeyId,
-    ) {
-    }
+        public readonly string $flightUuid,
+        public readonly array $legs,
+        public readonly int $idempotencyKeyId,
+    ) {}
 
     /**
      * Execute the job. Dependencies are resolved from the container.
      */
     public function handle(
-      IdempotencyManager $idempotency,
-      FlightRepositoryInterface $flights,
+        IdempotencyManager $idempotency,
+        FlightRepositoryInterface $flights,
     ): void {
         try {
-            //locking a Redis key , only one worker at a time can enter the callback for that same idempotency key + operation.
+            // locking a Redis key , only one worker at a time can enter the callback for that same idempotency key + operation.
             $idempotency->withRedisLock(
-              $this->idempotencyKeyOrThrow()->key,
-              IdempotencyKey::OPERATION_UPDATE_FLIGHT,
-              fn () => $this->process($idempotency, $flights),
+                $this->idempotencyKeyOrThrow()->key,
+                IdempotencyKey::OPERATION_UPDATE_FLIGHT,
+                fn () => $this->process($idempotency, $flights),
             );
         } catch (LockTimeoutException) {
             // Another worker holds the lock; retry later.
@@ -91,7 +90,7 @@ final class UpdateFlightJob implements ShouldQueue
     /**
      * The locked critical section: claim the record, run the update, finalize.
      *
-     * @throws \Throwable
+     * @throws Throwable
      */
     private function process(IdempotencyManager $idempotency, FlightRepositoryInterface $flights): void
     {
@@ -102,7 +101,7 @@ final class UpdateFlightJob implements ShouldQueue
         }
 
         try {
-            DB::transaction(function () use ($flights,$idempotency): void {
+            DB::transaction(function () use ($flights, $idempotency): void {
                 // Lock and load the flight row so concurrent updates wait.
                 $flight = $flights->findForUpdate($this->flightUuid);
 
@@ -114,14 +113,14 @@ final class UpdateFlightJob implements ShouldQueue
 
                 // Mark the idempotency row completed in the SAME transaction.
                 $idempotency->markCompleted(
-                  $this->idempotencyKeyId,
-                  Response::HTTP_NO_CONTENT,
+                    $this->idempotencyKeyId,
+                    Response::HTTP_NO_CONTENT,
                 );
             });
 
             $idempotency->markCompleted(
-              $this->idempotencyKeyId,
-              Response::HTTP_NO_CONTENT,
+                $this->idempotencyKeyId,
+                Response::HTTP_NO_CONTENT,
             );
         } catch (Throwable $e) {
             // The transaction already rolled back partial writes. Mark failed

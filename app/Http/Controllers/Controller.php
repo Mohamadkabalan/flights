@@ -13,6 +13,4 @@ namespace App\Http\Controllers;
  * Requests, and API-key auth is handled by middleware), so there is nothing to
  * add here.
  */
-abstract class Controller
-{
-}
+abstract class Controller {}

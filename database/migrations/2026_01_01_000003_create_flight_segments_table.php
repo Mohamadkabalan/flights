@@ -24,8 +24,8 @@ return new class extends Migration
             // Foreign key to the parent leg. Deleting a leg cascades to delete
             // its segments, preventing orphaned segment rows.
             $table->foreignId('flight_leg_id')
-              ->constrained('flight_legs')
-              ->cascadeOnDelete();
+                ->constrained('flight_legs')
+                ->cascadeOnDelete();
 
             // Ordinal position of this segment within its leg. Used to match
             // an incoming segment to the existing segment at the same index.

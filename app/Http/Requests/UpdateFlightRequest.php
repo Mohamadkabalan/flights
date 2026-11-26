@@ -51,7 +51,7 @@ final class UpdateFlightRequest extends FlightPayloadRequest
             if ($key === null || trim($key) === '') {
                 $validator->errors()->add(
                     'idempotency_key',
-                    'The ' . self::HEADER . ' header is required for updates.',
+                    'The '.self::HEADER.' header is required for updates.',
                 );
 
                 return;
@@ -63,7 +63,7 @@ final class UpdateFlightRequest extends FlightPayloadRequest
             if (mb_strlen($key) > 255) {
                 $validator->errors()->add(
                     'idempotency_key',
-                    'The ' . self::HEADER . ' header must not exceed 255 characters.',
+                    'The '.self::HEADER.' header must not exceed 255 characters.',
                 );
             }
         });

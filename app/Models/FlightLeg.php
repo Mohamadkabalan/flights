@@ -5,10 +5,12 @@ declare(strict_types=1);
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * FlightLeg.
@@ -17,13 +19,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * position within the flight is stored in `leg_order`, which drives the
  * deterministic, position-based update-matching strategy.
  *
- * @property int                                                                $id
- * @property int                                                                $flight_id
- * @property int                                                                $leg_order
- * @property \Illuminate\Support\Carbon                                         $created_at
- * @property \Illuminate\Support\Carbon                                         $updated_at
+ * @property int $id
+ * @property int $flight_id
+ * @property int $leg_order
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
  * @property-read Flight                                                        $flight
- * @property-read \Illuminate\Database\Eloquent\Collection<int, FlightSegment>  $segments
+ * @property-read Collection<int, FlightSegment>  $segments
  */
 final class FlightLeg extends Model
 {

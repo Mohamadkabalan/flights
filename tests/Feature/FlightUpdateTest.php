@@ -29,8 +29,8 @@ use Tests\TestCase;
  */
 final class FlightUpdateTest extends TestCase
 {
-    use RefreshDatabase;
     use InteractsWithFlightApi;
+    use RefreshDatabase;
 
     /**
      * Helper: create a flight via the API and return its UUID.

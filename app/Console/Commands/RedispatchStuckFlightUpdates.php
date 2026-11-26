@@ -43,30 +43,30 @@ final class RedispatchStuckFlightUpdates extends Command
         $count = 0;
 
         IdempotencyKey::query()
-          ->stalePending($age)
-          ->where('operation', IdempotencyKey::OPERATION_UPDATE_FLIGHT)
-          ->whereNotNull('flight_id')
-          ->whereNotNull('request_payload')
-          ->each(function (IdempotencyKey $record) use (&$count): void {
-              $legs = $this->legsFor($record);
+            ->stalePending($age)
+            ->where('operation', IdempotencyKey::OPERATION_UPDATE_FLIGHT)
+            ->whereNotNull('flight_id')
+            ->whereNotNull('request_payload')
+            ->each(function (IdempotencyKey $record) use (&$count): void {
+                $legs = $this->legsFor($record);
 
-              // Without a payload we cannot reconstruct the work; skip and warn
-              // so an operator can investigate rather than silently dropping it.
-              if ($legs === []) {
-                  $this->warn("Skipping key {$record->key}: empty/missing payload.");
+                // Without a payload we cannot reconstruct the work; skip and warn
+                // so an operator can investigate rather than silently dropping it.
+                if ($legs === []) {
+                    $this->warn("Skipping key {$record->key}: empty/missing payload.");
 
-                  return;
-              }
+                    return;
+                }
 
-              UpdateFlightJob::dispatch(
-                flightUuid: (string) $record->flight_id,
-                legs: $legs,
-                idempotencyKeyId: $record->id,
-              );
+                UpdateFlightJob::dispatch(
+                    flightUuid: (string) $record->flight_id,
+                    legs: $legs,
+                    idempotencyKeyId: $record->id,
+                );
 
-              $count++;
-              $this->info("Re-dispatched update for key {$record->key}.");
-          });
+                $count++;
+                $this->info("Re-dispatched update for key {$record->key}.");
+            });
 
         $this->info("Re-dispatched {$count} stuck flight update(s).");
 

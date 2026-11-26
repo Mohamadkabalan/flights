@@ -11,6 +11,7 @@ use App\Http\Resources\FlightResource;
 use App\Models\Flight;
 use App\Services\FlightCreationService;
 use App\Services\FlightUpdateDispatcher;
+use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -39,8 +40,7 @@ final class FlightController extends Controller
         // Encapsulates idempotency registration + queue-job dispatch for updates.
         // The controller never performs the DB update — that happens in the job.
         private readonly FlightUpdateDispatcher $updateDispatcher,
-    ) {
-    }
+    ) {}
 
     /**
      * POST /api/flights
@@ -49,7 +49,8 @@ final class FlightController extends Controller
      * already passed by the time this method runs, because StoreFlightRequest is
      * resolved and authorized before the controller action is invoked.
      *
-     * @return \Illuminate\Http\JsonResponse 201 Created with {"flightId": uuid}
+     * @return JsonResponse 201 Created with {"flightId": uuid}
+     *
      * @throws \Throwable
      */
     public function store(StoreFlightRequest $request)
@@ -112,9 +113,6 @@ final class FlightController extends Controller
      * Route-model binding has already loaded the Flight by UUID (or 404'd). We
      * eager-load the full ordered tree to avoid N+1 queries, then let the
      * Resource shape the JSON exactly as the spec requires.
-     *
-     * @param  \App\Models\Flight  $flight
-     * @return FlightResource
      */
     public function show(Flight $flight): FlightResource
     {

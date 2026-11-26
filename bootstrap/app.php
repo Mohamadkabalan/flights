@@ -20,9 +20,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register our API routes. We point `api` at routes/api.php; the routes
         // file itself applies the `api` prefix via its group, so we do NOT pass
         // an additional apiPrefix here (that would double-prefix to /api/api).
-        api: __DIR__ . '/../routes/api.php',
-        web: __DIR__ . '/../routes/web.php',
-        commands: __DIR__ . '/../routes/console.php',
+        api: __DIR__.'/../routes/api.php',
+        web: __DIR__.'/../routes/web.php',
+        commands: __DIR__.'/../routes/console.php',
         // A lightweight health-check endpoint at /up, handy for container
         // orchestration readiness probes.
         health: '/up',
@@ -39,8 +39,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Always render exceptions as JSON for API routes, even if the client
         // forgot an Accept header — this is an API-only surface.
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request, \Throwable $e): bool =>
-                $request->is('api/*') || $request->expectsJson(),
+            fn (Request $request, Throwable $e): bool => $request->is('api/*') || $request->expectsJson(),
         );
 
         // Map the idempotency conflict (same key, different body) to a clean 422

@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Flight;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\Concerns\InteractsWithFlightApi;
 use Tests\TestCase;
 
@@ -22,8 +23,8 @@ use Tests\TestCase;
  */
 final class FlightCreateAndGetTest extends TestCase
 {
-    use RefreshDatabase;
     use InteractsWithFlightApi;
+    use RefreshDatabase;
 
     public function test_it_creates_a_flight_with_nested_legs_and_segments(): void
     {
@@ -82,7 +83,7 @@ final class FlightCreateAndGetTest extends TestCase
 
     public function test_it_returns_404_for_an_unknown_flight(): void
     {
-        $this->getJson('/api/flights/' . \Illuminate\Support\Str::uuid()->toString(), $this->authHeaders())
+        $this->getJson('/api/flights/'.Str::uuid()->toString(), $this->authHeaders())
             ->assertNotFound();
     }
 

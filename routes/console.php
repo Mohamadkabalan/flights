@@ -22,8 +22,8 @@ Artisan::command('inspire', function (): void {
 */
 Schedule::command('horizon:snapshot')->everyFiveMinutes();
 Schedule::command('flights:redispatch-stuck')
-  ->everyFiveMinutes()
-  ->withoutOverlapping();
+    ->everyFiveMinutes()
+    ->withoutOverlapping();
 
 // Prune old idempotency rows (the model is Prunable).
 Schedule::command('model:prune')->daily();

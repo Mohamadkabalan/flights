@@ -26,10 +26,10 @@ final class FlightCreationService
      * Create and persist a flight from validated leg data.
      *
      * @param  array<int, array<string, mixed>>  $legs  Validated legs, each with
-     *         a `segments` array of validated segment payloads.
-     * @return Flight  The persisted flight (its `uuid` is populated on create).
+     *                                                  a `segments` array of validated segment payloads.
+     * @return Flight The persisted flight (its `uuid` is populated on create).
      *
-     * @throws Throwable  Re-thrown after rollback if anything fails mid-write.
+     * @throws Throwable Re-thrown after rollback if anything fails mid-write.
      */
     public function create(array $legs): Flight
     {
@@ -59,8 +59,8 @@ final class FlightCreationService
     /**
      * Persist the segments belonging to a single leg, preserving their order.
      *
-     * @param  FlightLeg                          $leg       The owning leg.
-     * @param  array<int, array<string, mixed>>   $segments  Validated segments.
+     * @param  FlightLeg  $leg  The owning leg.
+     * @param  array<int, array<string, mixed>>  $segments  Validated segments.
      */
     private function createSegments(FlightLeg $leg, array $segments): void
     {
