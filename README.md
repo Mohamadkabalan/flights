@@ -1,5 +1,7 @@
 # Flight API
 
+[![CI](https://github.com/Mohamadkabalan/flights/actions/workflows/ci.yml/badge.svg)](https://github.com/Mohamadkabalan/flights/actions/workflows/ci.yml)
+
 A production-quality REST API for managing flights composed of nested **legs** and **segments**, built with **Laravel 12** (targeting **PHP 8.5**). Updates are processed **asynchronously** via a **Redis-backed queue** managed by **Laravel Horizon**, with full **idempotency** and **concurrency** safety.
 
 The API exposes exactly three endpoints:
@@ -11,6 +13,36 @@ The API exposes exactly three endpoints:
 | `GET`         | `/api/flights/{flightId}` | Fetch a flight's legs/segments    | `200`   |
 
 All endpoints require a valid `Api-Key` header.
+
+
+## Highlights
+
+- **Idempotent, asynchronous updates.** `PUT` requests carry an `Idempotency-Key`; the request body is canonically hashed and registered atomically under a `UNIQUE(key, operation)` constraint, so a retry is processed exactly once and reusing a key with a different body is rejected with `422`.
+- **Job dispatch is tied to the database commit.** `FlightUpdateDispatcher` uses `DB::afterCommit`, so a job is only queued once the idempotency record is durable — no phantom jobs on rollback (covered by `DispatchAtomicityTest` and `TransactionRollbackTest`).
+- **Recovery path for stuck work.** `php artisan flights:redispatch-stuck` re-queues updates whose job never finished.
+- **Production container.** PHP-FPM + nginx under supervisord, no secrets baked in; AWS CodeBuild pipeline pushes to ECR, deploys to ECS and invalidates CloudFront.
+- **CI on every push.** Pint, PHPUnit, `composer audit` and a production image build.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant C as Client
+    participant API as FlightController
+    participant D as FlightUpdateDispatcher
+    participant DB as MySQL
+    participant Q as Redis queue (Horizon)
+    participant J as UpdateFlightJob
+
+    C->>API: PUT /api/flights/{id} (Api-Key, Idempotency-Key)
+    API->>D: dispatch(update)
+    D->>DB: BEGIN; register idempotency key + request hash
+    D-->>Q: queue job (afterCommit)
+    D->>DB: COMMIT
+    API-->>C: 204 No Content
+    Q->>J: handle()
+    J->>DB: lock flight, match legs/segments by position, write
+    J->>DB: mark idempotency key completed
+```
 
 ---
 
