@@ -1,16 +1,18 @@
 version: 0.2
 
+# Account-specific values (CLOUDFRONT_DISTRIBUTION_ID, AWS_DEFAULT_REGION) are set as
+# environment variables on the CodeBuild project, not committed here.
 env:
   variables:
     ECR_REPO_NAME: "flight-api"
     ECS_CLUSTER_NAME: "flight-prod-cluster"
     ECS_SERVICE_NAME: "flight-app-task"
     S3_STATIC_BUCKET: "flight-app-static-assets"
-    CLOUDFRONT_DISTRIBUTION_ID: "${CLOUDFRONT_DISTRIBUTION_ID}"
 
 phases:
   pre_build:
     commands:
+      - test -n "$CLOUDFRONT_DISTRIBUTION_ID" || { echo "CLOUDFRONT_DISTRIBUTION_ID must be set on the CodeBuild project"; exit 1; }
       - echo "Resolving AWS account ID..."
       - AWS_ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
       - echo "Logging in to ECR..."
