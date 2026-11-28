@@ -82,9 +82,9 @@ This is the fastest path on a fresh clone. With only Docker installed:
 git clone https://github.com/Mohamadkabalan/flights.git
 cd flights
 
-# 2. Use the ready-made Docker environment file
-#    (hosts already point at the `mysql` and `redis` service names)
-cp .env.docker .env
+# 2. Create .env from the Docker template (hosts already point at the `mysql` and
+#    `redis` service names), then set DB_PASSWORD and API_KEY in it
+cp .env.docker.example .env
 
 # 3. Build the images and start the whole stack
 docker compose up --build
